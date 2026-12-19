@@ -3,14 +3,19 @@ from pathlib import Path
 def show_log(path):
     total=0
     with path.open("r", encoding="utf-8") as log:
+        events={}
         for line in log:
             entry = line.strip()
-            if not entry:
+            field=entry.split()
+            if len(field) < 2:
                 continue
+            events[field[1]]=events[field[1]]+1 if field[1] in events else 1
             total += 1
             print(entry)
-    return total
-
+        print(f"Total log entries: {total}")
+        print(f"Unique events: {len(events)}")
+        for event, count in events.items():
+            print(f"{event}: {count}")
 def main():
     if len(sys.argv) == 2:
         sample = Path(sys.argv[1])
@@ -20,9 +25,8 @@ def main():
     else:    
         sample=Path(__file__).with_name("sample.log")
     try:
-        total = show_log(sample)
-        print(f"Records: {total}")
-    except Exception as e:
+        show_log(sample)
+    except (OSError, UnicodeDecodeError) as e:
         print(f"Error: {e}")
         return 1
     return 0
